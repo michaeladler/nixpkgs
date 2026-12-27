@@ -11,6 +11,7 @@
   cargo,
   installShellFiles,
   pkg-config,
+  fetchCrate,
 
   # buildInputs
   corrosion,
@@ -26,6 +27,21 @@
   # nativeInstallCheckInputs
   versionCheckHook,
 }:
+let
+  cxxbridgeCmdSrc = fetchCrate {
+    pname = "cxxbridge-cmd";
+    version = "1.0.205";
+    hash = "sha256-FoJLgJM+rBwOZasK5XdwTERE94Amm6wXQgCaa4+kTZ0=";
+  };
+  cxxbridge-cmd = rustPlatform.buildRustPackage {
+    pname = "cxxbridge-cmd";
+    version = "1.0.205";
+    src = cxxbridgeCmdSrc;
+    cargoLock.lockFile = "${cxxbridgeCmdSrc}/Cargo.lock";
+    doCheck = false;
+    meta.mainProgram = "cxxbridge";
+  };
+in
 stdenv.mkDerivation (finalAttrs: {
   pname = "taskwarrior";
   version = "3.6.0";
@@ -72,8 +88,7 @@ stdenv.mkDerivation (finalAttrs: {
   nativeBuildInputs = [
     cmake
     rustPlatform.cargoSetupHook
-    # To install cxxbridge-cmd before configurePhase, see above linked upstream
-    # issue.
+    cxxbridge-cmd
     rustc
     cargo
     installShellFiles
